@@ -1,0 +1,23 @@
+# v1 scope: two leagues only. Add entries here (and nowhere else in code) to
+# extend coverage in a later version.
+#
+# Field notes:
+#   fbref_id           - FBref's internal competition ID, used in scrape URLs
+#                         (e.g. https://fbref.com/en/comps/{fbref_id}/...)
+#   understat_name     - League name as used in Understat's URL/API
+#   transfermarkt_code - Transfermarkt's competition code, used in scrape URLs
+#                         (e.g. https://www.transfermarkt.com/.../{transfermarkt_code})
+leagues:
+  - code: EPL
+    name: Premier League
+    country: England
+    fbref_id: 9
+    understat_name: EPL
+    transfermarkt_code: GB1
+
+  - code: BL1
+    name: Bundesliga
+    country: Germany
+    fbref_id: 20
+    understat_name: Bundesliga
+    transfermarkt_code: L1

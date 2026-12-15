@@ -1,0 +1,6 @@
+# v1 scope: two most recent completed seasons. Canonical format is
+# "YYYY-YYYY" (e.g. "2023-2024"); loaders that need a single-year format
+# (Understat, Transfermarkt) derive it from this by taking the start year.
+seasons:
+  - "2023-2024"
+  - "2024-2025"

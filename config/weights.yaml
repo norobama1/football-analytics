@@ -1,0 +1,21 @@
+# v1 defaults. These drive the undervalued-player score (weeks 8-9) and the
+# similar-player vector (week 7). They are deliberately simple, equal-ish
+# starting points — the backtest in weeks 8-9 is what justifies changing them,
+# not intuition. Each group of weights must sum to 1.0 (enforced in
+# src/scouting/config.py).
+
+undervalued_score:
+  # How much weight the underlying performance percentile (built from the
+  # custom xG model + per-90 output) gets vs. how underpriced the player is
+  # relative to peers at the same position and age.
+  performance_weight: 0.6
+  market_value_weight: 0.4
+
+similarity_engine:
+  # Feature groups that make up a player's vector before KNN/cosine
+  # similarity search. Position-specific stat sets are chosen at query time;
+  # these weights apply to the aggregated group scores, not individual stats.
+  attacking_output_weight: 0.35
+  defensive_output_weight: 0.25
+  possession_passing_weight: 0.25
+  age_proximity_weight: 0.15
