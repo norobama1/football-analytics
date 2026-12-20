@@ -1,6 +1,25 @@
-# v1 scope: two most recent completed seasons. Canonical format is
-# "YYYY-YYYY" (e.g. "2023-2024"); loaders that need a single-year format
-# (Understat, Transfermarkt) derive it from this by taking the start year.
-seasons:
+# Canonical season format is "YYYY-YYYY" (e.g. "2023-2024"). Loaders that need
+# a single-year form (Understat, Transfermarkt) derive it from the start year.
+#
+# xg_training / xg_validation / xg_test - season-based split for the custom
+#   xG model. They must not overlap and must run in chronological order
+#   (training, then validation, then test), so the model is never scored on
+#   seasons it could have learned from.
+# profile - v1 scope for player profiles, the similarity engine and the
+#   undervalued-player finder.
+#
+# The Understat shot snapshot ends part-way through 2024-2025 (EPL 2025-01-04,
+# Bundesliga 2024-12-22), so xg_test and profile cover that season partially.
+xg_training:
+  - "2018-2019"
+  - "2019-2020"
+  - "2020-2021"
+  - "2021-2022"
+  - "2022-2023"
+xg_validation:
+  - "2023-2024"
+xg_test:
+  - "2024-2025"
+profile:
   - "2023-2024"
   - "2024-2025"

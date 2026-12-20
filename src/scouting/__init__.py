@@ -1,3 +1,3 @@
-from scouting.config import Config, League, Weights, load_config
+from scouting.config import Config, League, Seasons, Weights, load_config, season_start_year
 
-__all__ = ["Config", "League", "Weights", "load_config"]
+__all__ = ["Config", "League", "Seasons", "Weights", "load_config", "season_start_year"]

@@ -1,6 +1,6 @@
 """Typed, validated access to the project's YAML configuration.
 
-Every downstream stage (scrapers, xG model, similarity engine, undervalued
+Every downstream stage (loaders, xG model, similarity engine, undervalued
 finder) reads leagues, seasons, and feature weights through this module
 instead of hardcoding them, so scope changes and weight tuning happen in
 config/*.yaml, not in code.
@@ -9,8 +9,8 @@ Usage:
     from scouting.config import load_config
 
     config = load_config()
-    config.leagues                                   # list[League]
-    config.seasons                                    # ["2023-2024", "2024-2025"]
+    config.leagues                          # list[League]
+    config.seasons.xg_training              # ["2018-2019", ..., "2022-2023"]
     config.weights.undervalued_score.performance_weight
 """
 
@@ -18,14 +18,18 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Optional
 
 import yaml
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 CONFIG_DIR = Path(__file__).resolve().parents[2] / "config"
 SEASON_PATTERN = re.compile(r"^(\d{4})-(\d{4})$")
 WEIGHT_SUM_TOLERANCE = 1e-6
+
+
+def season_start_year(season: str) -> int:
+    """Return the start year of a validated 'YYYY-YYYY' season string."""
+    return int(SEASON_PATTERN.match(season).group(1))
 
 
 class League(BaseModel):
@@ -34,7 +38,40 @@ class League(BaseModel):
     country: str
     fbref_id: int
     understat_name: str
+    understat_shots_file: str
     transfermarkt_code: str
+
+
+class Seasons(BaseModel):
+    xg_training: list[str] = Field(min_length=1)
+    xg_validation: list[str] = Field(min_length=1)
+    xg_test: list[str] = Field(min_length=1)
+    profile: list[str] = Field(min_length=1)
+
+    @field_validator("xg_training", "xg_validation", "xg_test", "profile")
+    @classmethod
+    def _valid_season_format(cls, seasons: list[str]) -> list[str]:
+        for season in seasons:
+            match = SEASON_PATTERN.match(season)
+            if not match:
+                raise ValueError(
+                    f"season '{season}' must be in 'YYYY-YYYY' format, e.g. '2023-2024'"
+                )
+            if int(match.group(2)) != int(match.group(1)) + 1:
+                raise ValueError(f"season '{season}' years must be consecutive")
+        return seasons
+
+    @model_validator(mode="after")
+    def _chronological_xg_splits(self) -> "Seasons":
+        training = [season_start_year(s) for s in self.xg_training]
+        validation = [season_start_year(s) for s in self.xg_validation]
+        test = [season_start_year(s) for s in self.xg_test]
+        if not (max(training) < min(validation) and max(validation) < min(test)):
+            raise ValueError(
+                "xg seasons must be chronological with no overlap: "
+                "training, then validation, then test"
+            )
+        return self
 
 
 class UndervaluedScoreWeights(BaseModel):
@@ -75,7 +112,7 @@ class Weights(BaseModel):
 
 class Config(BaseModel):
     leagues: list[League]
-    seasons: list[str]
+    seasons: Seasons
     weights: Weights
 
     @field_validator("leagues")
@@ -86,37 +123,21 @@ class Config(BaseModel):
             raise ValueError(f"duplicate league codes in leagues.yaml: {codes}")
         return leagues
 
-    @field_validator("seasons")
-    @classmethod
-    def _valid_season_format(cls, seasons: list[str]) -> list[str]:
-        for season in seasons:
-            match = SEASON_PATTERN.match(season)
-            if not match:
-                raise ValueError(
-                    f"season '{season}' must be in 'YYYY-YYYY' format, e.g. '2023-2024'"
-                )
-            start, end = int(match.group(1)), int(match.group(2))
-            if end != start + 1:
-                raise ValueError(f"season '{season}' years must be consecutive")
-        return seasons
-
     def league_by_code(self, code: str) -> League:
         for league in self.leagues:
             if league.code == code:
                 return league
         raise KeyError(f"no league configured with code '{code}'")
 
-    def season_start_year(self, season: str) -> int:
-        return int(SEASON_PATTERN.match(season).group(1))
 
-
-def load_config(config_dir: Optional[Path] = None) -> Config:
+def load_config(config_dir: Path | None = None) -> Config:
     """Load and validate leagues.yaml, seasons.yaml, and weights.yaml."""
     directory = config_dir or CONFIG_DIR
-    leagues_data = _read_yaml(directory / "leagues.yaml")["leagues"]
-    seasons_data = _read_yaml(directory / "seasons.yaml")["seasons"]
-    weights_data = _read_yaml(directory / "weights.yaml")
-    return Config(leagues=leagues_data, seasons=seasons_data, weights=weights_data)
+    return Config(
+        leagues=_read_yaml(directory / "leagues.yaml")["leagues"],
+        seasons=_read_yaml(directory / "seasons.yaml"),
+        weights=_read_yaml(directory / "weights.yaml"),
+    )
 
 
 def _read_yaml(path: Path) -> dict:

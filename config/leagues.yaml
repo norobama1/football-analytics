@@ -2,10 +2,13 @@
 # extend coverage in a later version.
 #
 # Field notes:
-#   fbref_id           - FBref's internal competition ID, used in scrape URLs
+#   fbref_id            - FBref's internal competition ID, used in scrape URLs
 #                         (e.g. https://fbref.com/en/comps/{fbref_id}/...)
-#   understat_name     - League name as used in Understat's URL/API
-#   transfermarkt_code - Transfermarkt's competition code, used in scrape URLs
+#   understat_name      - League name as Understat writes it; it is the value
+#                         of the "league" column in the shot files
+#   understat_shots_file - Converted Understat shot snapshot for this league,
+#                         relative to data/raw/understat/
+#   transfermarkt_code  - Transfermarkt's competition code, used in scrape URLs
 #                         (e.g. https://www.transfermarkt.com/.../{transfermarkt_code})
 leagues:
   - code: EPL
@@ -13,6 +16,7 @@ leagues:
     country: England
     fbref_id: 9
     understat_name: EPL
+    understat_shots_file: epl_shot_data.csv
     transfermarkt_code: GB1
 
   - code: BL1
@@ -20,4 +24,5 @@ leagues:
     country: Germany
     fbref_id: 20
     understat_name: Bundesliga
+    understat_shots_file: bundesliga_shot_data.csv
     transfermarkt_code: L1
