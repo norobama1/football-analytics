@@ -55,7 +55,8 @@ Docker + hosted deployment (Render / Railway / Fly.io)
 - **Player profiles, similarity, undervalued finder:** 2023-2024, all outfield
   positions plus goalkeepers (with their own feature group). 2022-2023 is the
   validation season: the score's weights and design are chosen there, and
-  2023-2024 is scored once with them fixed
+  2023-2024 is scored once with them fixed. 2021-2022 is scored with the same
+  fixed weights to follow flagged players for four years
 - **Current players layer:** 2024-2025, one full season for all positions, used
   for searching and the demo. It is not part of the backtest
 - **xG model:** trained on a longer shot history so it can be evaluated with a
@@ -65,8 +66,8 @@ Docker + hosted deployment (Render / Railway / Fly.io)
 
 | xG split   | Seasons                                       | Shots (both leagues) |
 | ---------- | --------------------------------------------- | -------------------- |
-| Training   | 2018-2019 to 2021-2022                        | ~69,800              |
-| Validation | 2022-2023                                     | ~17,400              |
+| Training   | 2017-2018 to 2020-2021                        | ~69,100              |
+| Validation | 2021-2022 and 2022-2023                       | ~35,000              |
 | Test       | 2023-2024, and 2024-2025 (partial, see below) | ~19,000 and ~8,800   |
 
 ## Data sources
@@ -102,13 +103,20 @@ data files live under `data/` and are not committed to the repository.
   counting rules and column names. Only the release files work here.
 - **FBref counting rules change after 2021-22.** Between 2021-22 and 2022-23,
   take-on success falls from 0.55 to 0.45 while attempts rise, and
-  interceptions fall by 11%. Both profile seasons and the 2024-25 layer come
-  after that change. Some totals still drift (recoveries fall by about a
-  quarter between 2022-23 and 2024-25), so scores use percentiles within a
-  season.
+  interceptions fall by 11%. 2021-22 is the only profile season before that
+  change, so it is never compared with the others on raw values. Some totals
+  still drift (recoveries fall by about a quarter between 2022-23 and 2024-25),
+  so scores use percentiles within a season.
 - **The backtest has two years of outcomes.** Valuations end in June 2026, two
-  years after the 2023-24 season. 2022-23 is judged over the same two years,
-  so both seasons answer the same question.
+  years after the 2023-24 season. All three profile seasons are judged over two
+  years, so they answer the same question, and 2021-22 is followed for four.
+- **Players without a later value are not a random group.** The Transfermarkt
+  dataset covers top divisions only, so a player's value stops when his club is
+  relegated. With 900 minutes or more, 9.0% of the 2022-23 players and 8.3% of
+  the 2023-24 players have no value from the last 12 months before the two-year
+  mark. In the cheapest quarter the share is about 25%, and the undervalued
+  score looks for cheap players, so dropping them would flatter the result (see
+  "Players without a later value").
 - **The current layer has partial custom xG.** The Understat shot snapshot
   ends around the turn of 2024 to 2025, so custom xG covers only part of the
   2024-25 season. The layer either shows it labelled as partial or uses the
@@ -181,6 +189,8 @@ neither side has a second candidate.
 
 | Season            | League         | Players matched | Shots matched    |
 | ----------------- | -------------- | --------------- | ---------------- |
+| 2021-22           | Premier League | 453 of 453      | 9,741 of 9,741   |
+| 2021-22           | Bundesliga     | 421 of 421      | 7,918 of 7,918   |
 | 2022-23           | Premier League | 467 of 467      | 9,598 of 9,598   |
 | 2022-23           | Bundesliga     | 416 of 416      | 7,792 of 7,792   |
 | 2023-24           | Premier League | 464 of 464      | 10,474 of 10,474 |
@@ -188,26 +198,28 @@ neither side has a second candidate.
 | 2024-25 (partial) | Premier League | 398 of 398      | 5,196 of 5,196   |
 | 2024-25 (partial) | Bundesliga     | 344 of 344      | 3,597 of 3,597   |
 
-The automatic stages match 2,479 of the 2,506 player-seasons (98.9%); the other
-27 come from `config/player_overrides.yaml`. The matching never looks at
-statistics, so they serve as an independent check on the two snapshot seasons:
-goal totals agree for 1,750 of 1,754 outfield player-seasons, and non-penalty
-shot totals are within one for 99.3%.
+The automatic stages match 3,342 of the 3,380 player-seasons (98.9%); the other
+38 come from `config/player_overrides.yaml`. The matching never looks at
+statistics, so they serve as an independent check on the three snapshot
+seasons: goal totals agree for 2,622 of 2,627 outfield player-seasons, and
+non-penalty shot totals are within one for 99.2%.
 
 ## Methodology plan
 
 **Custom xG model (Weeks 4-5).** Binary classification of whether a shot is a
-goal, trained on Understat shots for 2018-19 to 2021-22. Features: shot
+goal, trained on Understat shots for 2017-18 to 2020-21. Features: shot
 distance and angle derived from the pitch coordinates, situation (open play,
 corner, set piece, free kick), body part, previous action (rare categories
 grouped), and minute. Penalties are modeled separately with a conversion rate
 estimated from the training data, since they behave nothing like open-play
 shots. The final score and Understat's xG are never features: the first
 leaks the outcome and the second is the benchmark. Evaluation is by season,
-never random: validate on 2022-23, test on 2023-24 and the available part of
-2024-25, scored with Brier score, log loss and calibration plots. Both profile
-seasons come after the training period, so player-level xG is out of sample
-without cross-fitting. The model's output is compared with Understat's xG on the same shots. A second model trained on StatsBomb's
+never random: validate on 2021-22 and 2022-23, test on 2023-24 and the
+available part of 2024-25, scored with Brier score, log loss and calibration
+plots. All profile seasons come after the training period, so player-level xG
+is out of sample without cross-fitting, and the config rejects a profile season
+that is also a training season. The model's output is compared with
+Understat's xG on the same shots. A second model trained on StatsBomb's
 richer event features is compared with StatsBomb's own xG, with Leverkusen's
 2023-24 season as a modern holdout. The goal isn't to beat the benchmarks;
 it's to show the model reasons about the same shots the same way.
@@ -220,10 +232,30 @@ relative to positional peers, then is backtested against what actually
 happened next. Weights and design are chosen on 2022-23 and then
 applied unchanged to 2023-24, with the market value taken as of the end of each
 season. Outcomes come from the following two years of Transfermarkt transfers
-and valuations: a move to a
-bigger league or club, and how the player's value changed afterwards. The
-exact design is fixed in Weeks 8-9, and its false positives are documented as
-carefully as its hits.
+and valuations: a move to a bigger league or club, and how the player's value
+changed afterwards. 2021-22 is scored with the same weights and followed for
+four years. It is supporting evidence, because it comes before the season the
+weights were chosen on and shares many players with it. The exact design is
+fixed in Weeks 8-9, and its false positives are documented as carefully as its
+hits.
+
+**Players without a later value.** Every player stays in the backtest with one
+outcome status: later value known, left the covered leagues, retired or without
+a club, still active but no recent value, or unknown. Players who died are
+excluded. Three rules follow:
+
+1. The main measure is a yes/no question that every player can answer: did his
+   value grow more than that of similar players (position, age, starting
+   value)? No later value counts as "no", because most of these players left
+   the top divisions.
+2. Results are also shown without the missing players and with a best and a
+   worst case for them. A conclusion that changes between these versions is
+   reported as uncertain.
+3. The missing share is reported for flagged players and for every baseline,
+   since a method that flags more players who later disappear is a worse method.
+
+The value stored in a transfer record does not fill the gap: in every case
+checked it repeats the player's last known valuation.
 
 **Similar-player engine (Week 7).** Position-specific feature vectors (a
 striker's vector isn't a center-back's) combined via the group weights in

@@ -4,7 +4,8 @@
 # xg_training / xg_validation / xg_test - season-based split for the custom
 #   xG model. They must not overlap and must run in chronological order
 #   (training, then validation, then test), so the model is never scored on
-#   seasons it could have learned from.
+#   seasons it could have learned from. No profile season may be a training
+#   season, so player xG in every profile comes from a model that never saw it.
 # profile - the season behind the headline backtest, the similarity engine and
 #   the undervalued-player finder. It is also an xG test season, so its player
 #   xG comes from a model that never saw it.
@@ -12,6 +13,11 @@
 #   weights and design are chosen. Nothing may be tuned on "profile" itself.
 #   Both seasons come after FBref's counting rules changed (2022-2023), so they
 #   are comparable with each other and with "current".
+# profile_followup - an older season scored with the same fixed weights, to
+#   follow flagged players for four years instead of two. It supports the
+#   headline result and does not replace it: it comes before the season the
+#   weights were chosen on, shares many players with it, and uses FBref's older
+#   counting rules, so only percentiles within the season are compared.
 # current - the "current players" layer for search and the demo. It comes from
 #   a separate full-season FBref export (one season, all positions) and is not
 #   used for the backtest, because it has too little outcome history. Custom
@@ -20,15 +26,18 @@
 # The Understat shot snapshot ends part-way through 2024-2025 (EPL 2025-01-04,
 # Bundesliga 2024-12-22), so xg_test covers 2023-2024 in full and 2024-2025 partially.
 xg_training:
+  - "2017-2018"
   - "2018-2019"
   - "2019-2020"
   - "2020-2021"
-  - "2021-2022"
 xg_validation:
+  - "2021-2022"
   - "2022-2023"
 xg_test:
   - "2023-2024"
   - "2024-2025"
+profile_followup:
+  - "2021-2022"
 profile_validation:
   - "2022-2023"
 profile:

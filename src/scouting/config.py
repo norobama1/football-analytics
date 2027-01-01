@@ -48,6 +48,7 @@ class Seasons(BaseModel):
     xg_training: list[str] = Field(min_length=1)
     xg_validation: list[str] = Field(min_length=1)
     xg_test: list[str] = Field(min_length=1)
+    profile_followup: list[str] = Field(min_length=1)
     profile_validation: list[str] = Field(min_length=1)
     profile: list[str] = Field(min_length=1)
     current: list[str] = Field(min_length=1)
@@ -83,10 +84,17 @@ class Seasons(BaseModel):
             raise ValueError("profile_validation seasons must come before profile seasons")
         return self
 
+    @model_validator(mode="after")
+    def _profiles_outside_xg_training(self) -> "Seasons":
+        leaked = sorted(set(self.snapshot) & set(self.xg_training))
+        if leaked:
+            raise ValueError(f"profile seasons must not be xg_training seasons: {leaked}")
+        return self
+
     @property
     def snapshot(self) -> list[str]:
         """Seasons whose player profiles come from the archived FBref snapshot."""
-        return [*self.profile_validation, *self.profile]
+        return [*self.profile_followup, *self.profile_validation, *self.profile]
 
 
 class UndervaluedScoreWeights(BaseModel):

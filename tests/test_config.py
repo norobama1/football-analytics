@@ -21,10 +21,15 @@ REPO_CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 def test_real_config_loads_and_validates():
     config = load_config(REPO_CONFIG_DIR)
     assert {league.code for league in config.leagues} == {"EPL", "BL1"}
-    assert config.seasons.xg_training[0] == "2018-2019"
-    assert config.seasons.xg_validation == ["2022-2023"]
+    assert config.seasons.xg_training == [
+        "2017-2018",
+        "2018-2019",
+        "2019-2020",
+        "2020-2021",
+    ]
+    assert config.seasons.xg_validation == ["2021-2022", "2022-2023"]
     assert config.seasons.xg_test == ["2023-2024", "2024-2025"]
-    assert config.seasons.snapshot == ["2022-2023", "2023-2024"]
+    assert config.seasons.snapshot == ["2021-2022", "2022-2023", "2023-2024"]
     assert config.seasons.current == ["2024-2025"]
 
 
@@ -74,6 +79,12 @@ def test_profile_season_cannot_double_as_its_own_validation(tmp_path):
         load_config(tmp_path)
 
 
+def test_profile_season_in_xg_training_rejected(tmp_path):
+    _write_config_dir(tmp_path, seasons=_seasons(profile_followup=["2020-2021"]))
+    with pytest.raises(ValidationError, match="must not be xg_training"):
+        load_config(tmp_path)
+
+
 def test_empty_season_list_rejected(tmp_path):
     _write_config_dir(tmp_path, seasons=_seasons(xg_validation=[]))
     with pytest.raises(ValidationError, match="at least 1 item"):
@@ -81,7 +92,7 @@ def test_empty_season_list_rejected(tmp_path):
 
 
 def test_overlapping_xg_splits_rejected(tmp_path):
-    _write_config_dir(tmp_path, seasons=_seasons(xg_validation=["2022-2023"]))
+    _write_config_dir(tmp_path, seasons=_seasons(xg_validation=["2020-2021"]))
     with pytest.raises(ValidationError, match="chronological"):
         load_config(tmp_path)
 
@@ -152,9 +163,10 @@ def _league(code: str = "EPL", name: str = "Premier League") -> dict:
 
 def _seasons(**overrides) -> dict:
     seasons = {
-        "xg_training": ["2021-2022", "2022-2023"],
+        "xg_training": ["2019-2020", "2020-2021"],
         "xg_validation": ["2023-2024"],
         "xg_test": ["2024-2025"],
+        "profile_followup": ["2021-2022"],
         "profile_validation": ["2022-2023"],
         "profile": ["2023-2024"],
         "current": ["2024-2025"],
