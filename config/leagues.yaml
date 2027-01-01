@@ -8,6 +8,9 @@
 #                         of the "league" column in the shot files
 #   understat_shots_file - Converted Understat shot snapshot for this league,
 #                         relative to data/raw/understat/
+#   fbref_export_name   - League name in the 2024-25 FBref export (Kaggle), which
+#                         prefixes a country code; the archived FBref snapshot
+#                         uses the plain "name" value instead
 #   transfermarkt_code  - Transfermarkt's competition code, used in scrape URLs
 #                         (e.g. https://www.transfermarkt.com/.../{transfermarkt_code})
 leagues:
@@ -17,6 +20,7 @@ leagues:
     fbref_id: 9
     understat_name: EPL
     understat_shots_file: epl_shot_data.csv
+    fbref_export_name: eng Premier League
     transfermarkt_code: GB1
 
   - code: BL1
@@ -25,4 +29,5 @@ leagues:
     fbref_id: 20
     understat_name: Bundesliga
     understat_shots_file: bundesliga_shot_data.csv
+    fbref_export_name: de Bundesliga
     transfermarkt_code: L1

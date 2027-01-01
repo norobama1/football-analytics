@@ -6,13 +6,14 @@ the canonical format, chronological non-overlapping xG splits, and each weight
 group summing to 1.0.
 """
 
+import shutil
 from pathlib import Path
 
 import pytest
 import yaml
 from pydantic import ValidationError
 
-from scouting.config import load_config, season_start_year
+from scouting.config import FeatureGroup, load_config, season_start_year
 
 REPO_CONFIG_DIR = Path(__file__).resolve().parents[1] / "config"
 
@@ -21,9 +22,9 @@ def test_real_config_loads_and_validates():
     config = load_config(REPO_CONFIG_DIR)
     assert {league.code for league in config.leagues} == {"EPL", "BL1"}
     assert config.seasons.xg_training[0] == "2018-2019"
-    assert config.seasons.xg_validation == ["2023-2024"]
-    assert config.seasons.xg_test == ["2024-2025"]
-    assert config.seasons.profile == ["2020-2021", "2021-2022"]
+    assert config.seasons.xg_validation == ["2022-2023"]
+    assert config.seasons.xg_test == ["2023-2024", "2024-2025"]
+    assert config.seasons.snapshot == ["2022-2023", "2023-2024"]
     assert config.seasons.current == ["2024-2025"]
 
 
@@ -64,6 +65,12 @@ def test_malformed_current_season_rejected(tmp_path):
 def test_non_consecutive_season_years_rejected(tmp_path):
     _write_config_dir(tmp_path, seasons=_seasons(xg_test=["2024-2026"]))
     with pytest.raises(ValidationError, match="consecutive"):
+        load_config(tmp_path)
+
+
+def test_profile_season_cannot_double_as_its_own_validation(tmp_path):
+    _write_config_dir(tmp_path, seasons=_seasons(profile_validation=["2023-2024"]))
+    with pytest.raises(ValidationError, match="must come before"):
         load_config(tmp_path)
 
 
@@ -117,6 +124,19 @@ def test_unbalanced_similarity_weights_rejected(tmp_path):
         load_config(tmp_path)
 
 
+def test_club_spelling_used_twice_rejected(tmp_path):
+    clubs = {"EPL": [{"name": "Wolves"}, {"name": "Wolverhampton", "aliases": ["Wolves"]}]}
+    _write_config_dir(tmp_path, clubs=clubs)
+    with pytest.raises(ValidationError, match="used twice"):
+        load_config(tmp_path)
+
+
+def test_ratio_on_unknown_count_rejected():
+    source = {"fbref": "standard.Min_Playing", "export": "Min"}
+    with pytest.raises(ValidationError, match="unknown counts"):
+        FeatureGroup(minutes=source, counts={"shots": source}, ratios={"x": ("goals", "shots")})
+
+
 def _league(code: str = "EPL", name: str = "Premier League") -> dict:
     return {
         "code": code,
@@ -125,6 +145,7 @@ def _league(code: str = "EPL", name: str = "Premier League") -> dict:
         "fbref_id": 9,
         "understat_name": "EPL",
         "understat_shots_file": "epl_shot_data.csv",
+        "fbref_export_name": "eng Premier League",
         "transfermarkt_code": "GB1",
     }
 
@@ -134,7 +155,8 @@ def _seasons(**overrides) -> dict:
         "xg_training": ["2021-2022", "2022-2023"],
         "xg_validation": ["2023-2024"],
         "xg_test": ["2024-2025"],
-        "profile": ["2023-2024", "2024-2025"],
+        "profile_validation": ["2022-2023"],
+        "profile": ["2023-2024"],
         "current": ["2024-2025"],
     }
     return {**seasons, **overrides}
@@ -156,7 +178,11 @@ def _default_weights() -> dict:
     }
 
 
-def _write_config_dir(tmp_path, leagues=None, seasons=None, weights=None):
+def _write_config_dir(tmp_path, leagues=None, seasons=None, weights=None, clubs=None):
+    for name in ("pipeline.yaml", "columns.yaml", "clubs.yaml", "player_overrides.yaml"):
+        shutil.copy(REPO_CONFIG_DIR / name, tmp_path / name)
+    if clubs:
+        (tmp_path / "clubs.yaml").write_text(yaml.safe_dump(clubs))
     (tmp_path / "leagues.yaml").write_text(
         yaml.safe_dump({"leagues": leagues or [_league()]})
     )

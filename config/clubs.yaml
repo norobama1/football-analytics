@@ -1,0 +1,56 @@
+# Club crosswalk. "name" is the canonical club name; "aliases" lists every other
+# spelling found in Understat or either FBref file from 2020-21 to 2024-25. An unknown spelling stops the pipeline, so a newly added season
+# cannot silently drop a club.
+EPL:
+  - {name: Arsenal}
+  - {name: Aston Villa}
+  - {name: Bournemouth}
+  - {name: Brentford}
+  - {name: Brighton}
+  - {name: Burnley}
+  - {name: Chelsea}
+  - {name: Crystal Palace}
+  - {name: Everton}
+  - {name: Fulham}
+  - {name: Ipswich Town, aliases: [Ipswich]}
+  - {name: Leeds United, aliases: [Leeds]}
+  - {name: Leicester City, aliases: [Leicester]}
+  - {name: Liverpool}
+  - {name: Luton Town, aliases: [Luton]}
+  - {name: Manchester City}
+  - {name: Manchester United, aliases: [Manchester Utd]}
+  - {name: Newcastle United, aliases: [Newcastle Utd]}
+  - {name: Norwich City, aliases: [Norwich]}
+  - {name: Nottingham Forest, aliases: ["Nott'ham Forest"]}
+  - {name: Sheffield United, aliases: [Sheffield Utd]}
+  - {name: Southampton}
+  - {name: Tottenham}
+  - {name: Watford}
+  - {name: West Bromwich Albion, aliases: [West Brom]}
+  - {name: West Ham}
+  - {name: Wolverhampton Wanderers, aliases: [Wolves]}
+BL1:
+  - {name: Arminia Bielefeld, aliases: [Arminia]}
+  - {name: Augsburg}
+  - {name: Bayer Leverkusen, aliases: [Leverkusen]}
+  - {name: Bayern Munich}
+  - {name: Bochum}
+  - {name: Borussia Dortmund, aliases: [Dortmund]}
+  - {name: Borussia Mönchengladbach, aliases: [Borussia M.Gladbach, "M'Gladbach", Gladbach]}
+  - {name: Darmstadt 98, aliases: [Darmstadt]}
+  - {name: Eintracht Frankfurt, aliases: [Eint Frankfurt]}
+  - {name: Freiburg}
+  - {name: Greuther Fürth, aliases: [Greuther Fuerth]}
+  - {name: Heidenheim, aliases: [FC Heidenheim]}
+  - {name: Hertha BSC, aliases: [Hertha Berlin]}
+  - {name: Hoffenheim}
+  - {name: Holstein Kiel}
+  - {name: Köln, aliases: [FC Cologne]}
+  - {name: Mainz 05}
+  - {name: RB Leipzig, aliases: [RasenBallsport Leipzig]}
+  - {name: Schalke 04}
+  - {name: St. Pauli}
+  - {name: Stuttgart, aliases: [VfB Stuttgart]}
+  - {name: Union Berlin}
+  - {name: Werder Bremen}
+  - {name: Wolfsburg}

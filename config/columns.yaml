@@ -1,0 +1,85 @@
+# One schema for both FBref sources.
+#
+# Each feature names its column in the two files:
+#   fbref  - archived snapshot, written "<table>.<column>"; the table is the
+#            big5_player_<table>.csv file
+#   export - 2024-25 export (Kaggle), one wide file. A repeated name carries a
+#            "_stats_<table>" suffix, and the bare name belongs to whichever
+#            table came first. That makes some bare names misleading: "Fld" is
+#            fouls drawn that led to a shot, "Blocks" is own passes blocked and
+#            "Lost" is challenges lost, so those features use the suffixed form.
+#
+# counts are season totals and become "<name>_per90". ratios are recomputed
+# from the counts, [numerator, denominator], so a player with no attempts gets
+# a missing value instead of a zero.
+#
+# Progressive passes and xAG come from the standard table: the passing table's
+# "Prog" and "xA" follow an older definition.
+#
+# Several counting rules change between 2021-22 and 2022-23 inside the snapshot.
+# Take-on success drops from 0.55 to 0.45 in one season while attempts do not
+# fall, and interceptions drop by a tenth. Compare players by percentile within
+# a season, never by raw values across that break.
+
+outfield:
+  minutes: {fbref: standard.Min_Playing, export: Min}
+  counts:
+    goals: {fbref: standard.Gls, export: Gls}
+    non_penalty_goals: {fbref: standard.G_minus_PK, export: G-PK}
+    assists: {fbref: standard.Ast, export: Ast}
+    shots: {fbref: shooting.Sh_Standard, export: Sh}
+    shots_on_target: {fbref: shooting.SoT_Standard, export: SoT}
+    fbref_npxg: {fbref: standard.npxG_Expected, export: npxG}
+    fbref_xag: {fbref: standard.xAG_Expected, export: xAG}
+    key_passes: {fbref: passing.KP, export: KP}
+    passes_completed: {fbref: passing.Cmp_Total, export: Cmp}
+    passes_attempted: {fbref: passing.Att_Total, export: Att}
+    passes_final_third: {fbref: passing.Final_Third, export: 1/3}
+    passes_penalty_area: {fbref: passing.PPA, export: PPA}
+    progressive_passes: {fbref: standard.PrgP_Progression, export: PrgP}
+    progressive_carries: {fbref: standard.PrgC_Progression, export: PrgC}
+    progressive_receptions: {fbref: standard.PrgR_Progression, export: PrgR}
+    crosses: {fbref: misc.Crs, export: Crs_stats_misc}
+    touches: {fbref: possession.Touches_Touches, export: Touches}
+    touches_penalty_area: {fbref: possession.Att Pen_Touches, export: Att Pen}
+    carries_final_third: {fbref: possession.Final_Third_Carries, export: 1/3_stats_possession}
+    carries_penalty_area: {fbref: possession.CPA_Carries, export: CPA}
+    take_ons_attempted: {fbref: possession.Att_Take, export: Att_stats_possession}
+    take_ons_won: {fbref: possession.Succ_Take, export: Succ}
+    miscontrols: {fbref: possession.Mis_Carries, export: Mis}
+    dispossessed: {fbref: possession.Dis_Carries, export: Dis}
+    tackles: {fbref: defense.Tkl_Tackles, export: Tkl}
+    tackles_won: {fbref: defense.TklW_Tackles, export: TklW}
+    interceptions: {fbref: defense.Int, export: Int}
+    blocks: {fbref: defense.Blocks_Blocks, export: Blocks_stats_defense}
+    clearances: {fbref: defense.Clr, export: Clr}
+    recoveries: {fbref: misc.Recov, export: Recov}
+    aerials_won: {fbref: misc.Won_Aerial, export: Won}
+    aerials_lost: {fbref: misc.Lost_Aerial, export: Lost_stats_misc}
+    fouls_committed: {fbref: misc.Fls, export: Fls}
+    fouls_drawn: {fbref: misc.Fld, export: Fld_stats_misc}
+  ratios:
+    shot_accuracy: [shots_on_target, shots]
+    pass_completion: [passes_completed, passes_attempted]
+    take_on_success: [take_ons_won, take_ons_attempted]
+
+goalkeeper:
+  minutes: {fbref: keepers.Min_Playing, export: Min_stats_keeper}
+  counts:
+    goals_against: {fbref: keepers.GA, export: GA}
+    shots_on_target_against: {fbref: keepers.SoTA, export: SoTA}
+    saves: {fbref: keepers.Saves, export: Saves}
+    clean_sheets: {fbref: keepers.CS, export: CS}
+    penalties_faced: {fbref: keepers.PKatt_Penalty, export: PKatt_stats_keeper}
+    penalties_saved: {fbref: keepers.PKsv_Penalty, export: PKsv}
+    psxg: {fbref: keepers_adv.PSxG_Expected, export: PSxG}
+    goals_prevented: {fbref: keepers_adv.PSxG+_per__minus__Expected, export: PSxG+/-}
+    launched_passes_completed: {fbref: keepers_adv.Cmp_Launched, export: Cmp_stats_keeper_adv}
+    launched_passes_attempted: {fbref: keepers_adv.Att_Launched, export: Att_stats_keeper_adv}
+    crosses_faced: {fbref: keepers_adv.Opp_Crosses, export: Opp}
+    crosses_stopped: {fbref: keepers_adv.Stp_Crosses, export: Stp}
+    sweeper_actions: {fbref: "keepers_adv.#OPA_Sweeper", export: "#OPA"}
+  ratios:
+    save_rate: [saves, shots_on_target_against]
+    launched_pass_completion: [launched_passes_completed, launched_passes_attempted]
+    cross_stop_rate: [crosses_stopped, crosses_faced]

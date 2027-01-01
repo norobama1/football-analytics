@@ -1,0 +1,24 @@
+# Manual Understat -> FBref matches for names the automatic stages cannot link.
+# Key: Understat player_id. Value: the FBref name or names, because the snapshot
+# and the 2024-25 export sometimes spell the same player differently.
+3682: [Jordan Pefok]                  # Jordan Siebatcheu
+5113: [Rafael Borré]                  # Santos Borré
+5243: [Dayot Upamecano]               # Dayotchanculle Upamecano
+6030: [Mathias Jørgensen]             # Zanka
+6434: [Andre-Frank Zambo Anguissa]    # Franck Zambo
+6557: [Jordan Beyer]                  # Louis Beyer
+6708: [Ridle Baku]                    # Bote Baku
+6954: [Cucho]                         # Juan Camilo Hernández
+7049: [Obite N'Dicka]                 # Evan Ndicka
+7482: [Manu Koné]                     # Kouadio Kone
+7813: [Jerry St. Juste]               # Jeremiah St. Juste
+7967: [Ansu Fati]                     # Anssumane Fati
+7981: [Tanguy Nianzou]                # Nianzou Kouassi
+8191: [Gio Reyna]                     # Giovanni Reyna
+8723: [Ian Carlo Poveda]              # Ian Poveda-Ocampo
+8807: [Silas Katompa]                 # Silas Wamangituka
+9451: [Lesley Ugochukwu]              # Chimuanya Ugochukwu
+10172: [Jon Rowe]                     # Jonathan Rowe
+10830: [Jean Mattéo Bahoya]           # Jean Négoce
+11155: [Degnand Gnonto]               # Wilfried Gnonto
+11366: [Jáder Durán]                  # Jhon Durán

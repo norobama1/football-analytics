@@ -1,0 +1,14 @@
+# Where the data lives (relative to the repository root) and the settings of
+# the entity-resolution step.
+paths:
+  understat_dir: data/raw/understat
+  fbref_dir: data/raw/fbref
+  fbref_export_file: data/raw/kaggle/players_data-2024_2025.csv
+  transfermarkt_file: data/raw/transfermarkt/transfermarkt-datasets.duckdb
+  interim_dir: data/interim
+
+matching:
+  # Minimum name similarity (0 to 100) for the last, fuzzy matching stage.
+  # Candidates always share the club and season, so the threshold only has to
+  # separate spelling variants from different team-mates.
+  fuzzy_threshold: 80
