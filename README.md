@@ -63,21 +63,21 @@ Docker + hosted deployment (Render / Railway / Fly.io)
 - Extending coverage later is a config change (`config/leagues.yaml`,
   `config/seasons.yaml`), not a code change.
 
-| xG split | Seasons | Shots (both leagues) |
-|---|---|---|
-| Training | 2018-2019 to 2021-2022 | ~69,800 |
-| Validation | 2022-2023 | ~17,400 |
-| Test | 2023-2024, and 2024-2025 (partial, see below) | ~19,000 and ~8,800 |
+| xG split   | Seasons                                       | Shots (both leagues) |
+| ---------- | --------------------------------------------- | -------------------- |
+| Training   | 2018-2019 to 2021-2022                        | ~69,800              |
+| Validation | 2022-2023                                     | ~17,400              |
+| Test       | 2023-2024, and 2024-2025 (partial, see below) | ~19,000 and ~8,800   |
 
 ## Data sources
 
-| Source | What it provides | How it's obtained | Role |
-|---|---|---|---|
-| **Understat** (shot snapshot) | Shot-level rows: coordinates, outcome, situation, body part, previous action, player, match, and Understat's own xG. 185,418 shots across both leagues, 2014-15 to 2024-25 | Archived copy from the [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) repository (`data/understat_shots`), converted from `.rds` to CSV with `scripts/convert_rds.py` | Training and evaluation data for the custom xG model. Understat's xG column is a benchmark only, never a model input |
-| **StatsBomb open data** | Event data with richer shot features. For these leagues: Premier League and Bundesliga 2015-16, plus Bayer Leverkusen's 2023-24 Bundesliga season | [`statsbombpy`](https://github.com/statsbomb/statsbombpy) against the public open-data competitions | Secondary xG model with richer features, benchmarked against StatsBomb's own xG; Leverkusen 2023-24 as a modern holdout |
-| **FBref** (archived snapshot) | Player-season stats for the Premier League and Bundesliga: standard, shooting, passing, defense, possession, misc, playing time, goalkeeping and advanced goalkeeping (PSxG). Tackles, interceptions, progressive passes and carries, touches and xAG are all present and complete for 2017-18 to 2023-24. Pressures are not in the files | Archived copy of the `fb_big5_advanced_season_stats` release in the [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) repository (`big5_player_<stat>.rds`), converted to CSV with `scripts/convert_rds.py` | Per-90 features for player profiles. FBref itself removed its advanced stats in January 2026 after Opta ended its arrangement, so a live scrape is not an option |
-| **FBref** (2024-25 export) | A full season of player stats for the Big 5 leagues (267 columns, one row per player and club): defensive actions, progressive passing and carrying, touches, shot and goal creation, xG/xAG, playing time and goalkeeping including PSxG. 574 Premier League and 492 Bundesliga rows; the maximum of 3,420 minutes is a full 38-match season | The Kaggle dataset [`hubertsidorowicz/football-players-stats-2024-2025`](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2024-2025), file `players_data-2024_2025.csv`, downloaded with `kagglehub` | The current-players layer. Column names differ from the archived snapshot, so the loaders map both into one schema |
-| **Transfermarkt** (community dataset) | Dated market-value history per player (about 656,000 valuations, through June 2026), player profiles (date of birth, position), clubs and transfers with fees | The CC0-licensed [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) project, downloaded as one DuckDB file | The market-value side of the undervalued score and the outcomes for the backtest. Values are Transfermarkt's crowd-sourced estimates, not transaction prices. The dataset is a community compilation; the underlying data belongs to Transfermarkt |
+| Source                                | What it provides                                                                                                                                                                                                                                                                                                                              | How it's obtained                                                                                                                                                                                                               | Role                                                                                                                                                                                                                                               |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Understat** (shot snapshot)         | Shot-level rows: coordinates, outcome, situation, body part, previous action, player, match, and Understat's own xG. 185,418 shots across both leagues, 2014-15 to 2024-25                                                                                                                                                                    | Archived copy from the [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) repository (`data/understat_shots`), converted from `.rds` to CSV with `scripts/convert_rds.py`                                    | Training and evaluation data for the custom xG model. Understat's xG column is a benchmark only, never a model input                                                                                                                               |
+| **StatsBomb open data**               | Event data with richer shot features. For these leagues: Premier League and Bundesliga 2015-16, plus Bayer Leverkusen's 2023-24 Bundesliga season                                                                                                                                                                                             | [`statsbombpy`](https://github.com/statsbomb/statsbombpy) against the public open-data competitions                                                                                                                             | Secondary xG model with richer features, benchmarked against StatsBomb's own xG; Leverkusen 2023-24 as a modern holdout                                                                                                                            |
+| **FBref** (archived snapshot)         | Player-season stats for the Premier League and Bundesliga: standard, shooting, passing, defense, possession, misc, playing time, goalkeeping and advanced goalkeeping (PSxG). Tackles, interceptions, progressive passes and carries, touches and xAG are all present and complete for 2017-18 to 2023-24. Pressures are not in the files     | Archived copy of the `fb_big5_advanced_season_stats` release in the [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) repository (`big5_player_<stat>.rds`), converted to CSV with `scripts/convert_rds.py` | Per-90 features for player profiles. FBref itself removed its advanced stats in January 2026 after Opta ended its arrangement, so a live scrape is not an option                                                                                   |
+| **FBref** (2024-25 export)            | A full season of player stats for the Big 5 leagues (267 columns, one row per player and club): defensive actions, progressive passing and carrying, touches, shot and goal creation, xG/xAG, playing time and goalkeeping including PSxG. 574 Premier League and 492 Bundesliga rows; the maximum of 3,420 minutes is a full 38-match season | The Kaggle dataset [`hubertsidorowicz/football-players-stats-2024-2025`](https://www.kaggle.com/datasets/hubertsidorowicz/football-players-stats-2024-2025), file `players_data-2024_2025.csv`, downloaded with `kagglehub`     | The current-players layer. Column names differ from the archived snapshot, so the loaders map both into one schema                                                                                                                                 |
+| **Transfermarkt** (community dataset) | Dated market-value history per player (about 656,000 valuations, through June 2026), player profiles (date of birth, position), clubs and transfers with fees                                                                                                                                                                                 | The CC0-licensed [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets) project, downloaded as one DuckDB file                                                                                            | The market-value side of the undervalued score and the outcomes for the backtest. Values are Transfermarkt's crowd-sourced estimates, not transaction prices. The dataset is a community compilation; the underlying data belongs to Transfermarkt |
 
 Shot data comes from [Understat](https://understat.com). Raw and converted
 data files live under `data/` and are not committed to the repository.
@@ -93,10 +93,13 @@ data files live under `data/` and are not committed to the repository.
   2025 (5,211 shots) and the Bundesliga on 22 December 2024 (3,605 shots).
   The xG test split therefore reports 2023-24 (complete) separately from
   2024-25.
-- **FBref is frozen too.** The archived FBref snapshot dates from October
-  2024. All nine tables hold complete seasons from 2017-18 to 2023-24: player
-  minutes add up to a full league season in each. 2024-25 is only a few
-  matchdays old in six tables.
+- **FBref is frozen too.** The release files were last updated in October 2024
+  or September 2025, depending on the table. All nine hold complete seasons
+  from 2017-18 to 2023-24: player minutes add up to a full league season in
+  each. 2024-25 is only a few matchdays old in five of them.
+- **The repository also holds older copies.** Files with the same names under
+  `data/fb_big5_advanced_statsbomb` stop early in 2022-23 and use StatsBomb's
+  counting rules and column names. Only the release files work here.
 - **FBref counting rules change after 2021-22.** Between 2021-22 and 2022-23,
   take-on success falls from 0.55 to 0.45 while attempts rise, and
   interceptions fall by 11%. Both profile seasons and the 2024-25 layer come
@@ -176,14 +179,14 @@ and season. Four stages run from strict to loose (manual override, equal
 normalised name, shared words, fuzzy spelling), and a pair is accepted only if
 neither side has a second candidate.
 
-| Season | League | Players matched | Shots matched |
-|---|---|---|---|
-| 2022-23 | Premier League | 467 of 467 | 9,598 of 9,598 |
-| 2022-23 | Bundesliga | 416 of 416 | 7,792 of 7,792 |
-| 2023-24 | Premier League | 464 of 464 | 10,474 of 10,474 |
-| 2023-24 | Bundesliga | 417 of 417 | 8,481 of 8,481 |
-| 2024-25 (partial) | Premier League | 398 of 398 | 5,196 of 5,196 |
-| 2024-25 (partial) | Bundesliga | 344 of 344 | 3,597 of 3,597 |
+| Season            | League         | Players matched | Shots matched    |
+| ----------------- | -------------- | --------------- | ---------------- |
+| 2022-23           | Premier League | 467 of 467      | 9,598 of 9,598   |
+| 2022-23           | Bundesliga     | 416 of 416      | 7,792 of 7,792   |
+| 2023-24           | Premier League | 464 of 464      | 10,474 of 10,474 |
+| 2023-24           | Bundesliga     | 417 of 417      | 8,481 of 8,481   |
+| 2024-25 (partial) | Premier League | 398 of 398      | 5,196 of 5,196   |
+| 2024-25 (partial) | Bundesliga     | 344 of 344      | 3,597 of 3,597   |
 
 The automatic stages match 2,479 of the 2,506 player-seasons (98.9%); the other
 27 come from `config/player_overrides.yaml`. The matching never looks at
@@ -305,11 +308,18 @@ python scripts/convert_rds.py data/raw/understat/epl_shot_data.rds
 python scripts/convert_rds.py data/raw/understat/bundesliga_shot_data.rds
 ```
 
-FBref data (not committed): download `big5_player_standard.rds`,
-`_shooting`, `_passing`, `_defense`, `_possession`, `_misc`, `_playing_time`,
-`_keepers` and `_keepers_adv` from the `fb_big5_advanced_season_stats`
-release of the worldfootballR_data repository into `data/raw/fbref/`, then
-convert each with `scripts/convert_rds.py`.
+FBref data (not committed): take the nine tables from the
+`fb_big5_advanced_season_stats` release, not from the repository's `data/`
+folder, which holds older versions under the same names:
+
+```bash
+mkdir -p data/raw/fbref
+for t in standard shooting passing defense possession misc playing_time keepers keepers_adv; do
+  curl -fL -o data/raw/fbref/big5_player_$t.rds \
+    https://github.com/JaseZiv/worldfootballR_data/releases/download/fb_big5_advanced_season_stats/big5_player_$t.rds
+  python scripts/convert_rds.py data/raw/fbref/big5_player_$t.rds
+done
+```
 
 Current-season FBref data (not committed): download
 `players_data-2024_2025.csv` from the Kaggle dataset listed above into
@@ -327,15 +337,15 @@ python scripts/build_interim.py
 
 ## Roadmap
 
-| Week | Focus | Status |
-|---|---|---|
-| 1 | Setup, scoping, data-source confirmation | Done |
-| 2-3 | Data foundation: loaders, cleaning, entity resolution, unified dataset | Week 2 done |
-| 4-5 | Custom xG model: build + validate | Not started |
-| 6 | Merge xG into player profiles, league-strength weighting | Not started |
-| 7 | Similar-player engine | Not started |
-| 8-9 | Undervalued-player finder + backtesting | Not started |
-| 10 | FastAPI backend | Not started |
-| 11 | Power BI dashboard | Not started |
-| 12 | Deployment & packaging | Not started |
-| 13 | Resume/interview prep | Not started |
+| Week | Focus                                                                  | Status      |
+| ---- | ---------------------------------------------------------------------- | ----------- |
+| 1    | Setup, scoping, data-source confirmation                               | Done        |
+| 2-3  | Data foundation: loaders, cleaning, entity resolution, unified dataset | Week 2 done |
+| 4-5  | Custom xG model: build + validate                                      | Not started |
+| 6    | Merge xG into player profiles, league-strength weighting               | Not started |
+| 7    | Similar-player engine                                                  | Not started |
+| 8-9  | Undervalued-player finder + backtesting                                | Not started |
+| 10   | FastAPI backend                                                        | Not started |
+| 11   | Power BI dashboard                                                     | Not started |
+| 12   | Deployment & packaging                                                 | Not started |
+| 13   | Resume/interview prep                                                  | Not started |
