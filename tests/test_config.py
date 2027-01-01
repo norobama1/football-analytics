@@ -23,7 +23,8 @@ def test_real_config_loads_and_validates():
     assert config.seasons.xg_training[0] == "2018-2019"
     assert config.seasons.xg_validation == ["2023-2024"]
     assert config.seasons.xg_test == ["2024-2025"]
-    assert config.seasons.profile == ["2023-2024", "2024-2025"]
+    assert config.seasons.profile == ["2020-2021", "2021-2022"]
+    assert config.seasons.current == ["2024-2025"]
 
 
 def test_league_by_code():
@@ -50,6 +51,12 @@ def test_duplicate_league_codes_rejected(tmp_path):
 
 def test_malformed_season_rejected(tmp_path):
     _write_config_dir(tmp_path, seasons=_seasons(profile=["2023/2024"]))
+    with pytest.raises(ValidationError, match="YYYY-YYYY"):
+        load_config(tmp_path)
+
+
+def test_malformed_current_season_rejected(tmp_path):
+    _write_config_dir(tmp_path, seasons=_seasons(current=["2024/2025"]))
     with pytest.raises(ValidationError, match="YYYY-YYYY"):
         load_config(tmp_path)
 
@@ -128,6 +135,7 @@ def _seasons(**overrides) -> dict:
         "xg_validation": ["2023-2024"],
         "xg_test": ["2024-2025"],
         "profile": ["2023-2024", "2024-2025"],
+        "current": ["2024-2025"],
     }
     return {**seasons, **overrides}
 

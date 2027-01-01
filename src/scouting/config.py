@@ -47,8 +47,9 @@ class Seasons(BaseModel):
     xg_validation: list[str] = Field(min_length=1)
     xg_test: list[str] = Field(min_length=1)
     profile: list[str] = Field(min_length=1)
+    current: list[str] = Field(min_length=1)
 
-    @field_validator("xg_training", "xg_validation", "xg_test", "profile")
+    @field_validator("xg_training", "xg_validation", "xg_test", "profile", "current")
     @classmethod
     def _valid_season_format(cls, seasons: list[str]) -> list[str]:
         for season in seasons:

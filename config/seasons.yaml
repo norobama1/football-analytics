@@ -6,10 +6,18 @@
 #   (training, then validation, then test), so the model is never scored on
 #   seasons it could have learned from.
 # profile - v1 scope for player profiles, the similarity engine and the
-#   undervalued-player finder.
+#   undervalued-player finder. These are the last two seasons that are
+#   complete in the FBref snapshot (it ends part-way through 2022-2023), and
+#   they leave 2022 to 2026 of Transfermarkt history as backtest outcomes. They
+#   fall inside the xG training seasons, so player xG for these seasons is
+#   cross-fitted (each season scored by a model that never saw it).
+# current - the "current players" layer for search and the demo. It comes from
+#   a separate full-season FBref export (one season, all positions) and is not
+#   used for the backtest, because it has too little outcome history. Custom
+#   xG covers only the part of this season that the Understat snapshot holds.
 #
 # The Understat shot snapshot ends part-way through 2024-2025 (EPL 2025-01-04,
-# Bundesliga 2024-12-22), so xg_test and profile cover that season partially.
+# Bundesliga 2024-12-22), so xg_test covers that season partially.
 xg_training:
   - "2018-2019"
   - "2019-2020"
@@ -21,5 +29,7 @@ xg_validation:
 xg_test:
   - "2024-2025"
 profile:
-  - "2023-2024"
+  - "2020-2021"
+  - "2021-2022"
+current:
   - "2024-2025"
